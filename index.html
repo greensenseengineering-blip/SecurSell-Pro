@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="fi" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecurSell Pro Enterprise Ultimate - Turvatekniikan Myynti- ja Suunnittelujärjestelmä</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Three.js for 3D Simulation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- html2pdf for quotation export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        brand: { 50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 900: '#1e3a8a' },
+                        security: { dark: '#0f172a', card: '#1e293b', border: '#334155', accent: '#0ea5e9' }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: #0f172a; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    </style>
+</head>
+<body class="bg-security-dark text-slate-100 h-full flex flex-col overflow-hidden">
+
+    <header class="bg-security-card border-b border-security-border px-4 py-3 flex items-center justify-between shrink-0 shadow-lg">
+        <div class="flex items-center space-x-3">
+            <div class="bg-gradient-to-tr from-blue-600 to-cyan-500 p-2.5 rounded-xl shadow-md text-white">
+                <i class="fa-solid fa-shield-halved text-xl"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg tracking-wide text-white flex items-center gap-2">
+                    SecurSell Pro <span class="text-xs bg-cyan-500/20 text-cyan-400 px-2 py-0.5 rounded-full border border-cyan-500/30">Enterprise v5.0</span>
+                </h1>
+                <p class="text-xs text-slate-400">Älykäs turvatekniikan myynti, 3D-suunnittelu ja huoltosopimukset</p>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <nav class="hidden md:flex space-x-1 bg-slate-900 p-1.5 rounded-xl border border-security-border">
+            <button onclick="switchTab('catalog')" id="nav-catalog" class="px-4 py-2 rounded-lg text-sm font-medium transition-all bg-blue-600 text-white shadow-sm flex items-center gap-2">
+                <i class="fa-solid fa-boxes-stacked"></i> Tuotteet & Paketit
+            </button>
+            <button onclick="switchTab('calculator')" id="nav-calculator" class="px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-calculator"></i> Tarjouslaskuri
+            </button>
+            <button onclick="switchTab('simulator')" id="nav-simulator" class="px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-cube"></i> 3D FOV -Simulaattori
+            </button>
+            <button onclick="switchTab('maintenance')" id="nav-maintenance" class="px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-file-contract"></i> Huoltosopimus
+            </button>
+            <button onclick="switchTab('crm')" id="nav-crm" class="px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-300 hover:text-white hover:bg-slate-800 flex items-center gap-2">
+                <i class="fa-solid fa-address-book"></i> Asiakkaat & CRM
+            </button>
+        </nav>
+
+        <div class="flex items-center gap-3">
+            <button onclick="openNewProjectModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-security-border px-3 py-2 rounded-xl text-xs font-medium transition flex items-center gap-1.5">
+                <i class="fa-solid fa-rotate-left"></i> Nollaa
+            </button>
+            <button onclick="exportQuotePDF()" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white px-4 py-2 rounded-xl text-xs font-semibold shadow-lg shadow-emerald-900/30 transition flex items-center gap-2">
+                <i class="fa-solid fa-file-pdf text-sm"></i> Vie Tarjous PDF
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 overflow-hidden relative">
+
+        <!-- TAB 1: CATALOG & BUNDLES -->
+        <div id="tab-catalog" class="h-full flex flex-col md:flex-row p-4 gap-4 overflow-y-auto custom-scrollbar">
+            <!-- Left: Product Catalog -->
+            <div class="flex-1 flex flex-col gap-4">
+                <div class="bg-security-card border border-security-border rounded-2xl p-4 shadow-xl">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-store text-blue-500"></i> Ammattitason Turvalaitteet
+                            </h2>
+                            <p class="text-xs text-slate-400">Valitse tuotteita tarjoukseen tai lataa valmis järjestelmäpaketti.</p>
+                        </div>
+                        <div class="flex gap-2 w-full sm:w-auto">
+                            <input type="text" id="product-search" oninput="filterCatalog()" placeholder="Hae tuotetta..." class="bg-slate-900 border border-security-border rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-blue-500 w-full sm:w-48">
+                            <select id="category-filter" onchange="filterCatalog()" class="bg-slate-900 border border-security-border rounded-xl px-3 py-1.5 text-xs text-slate-200 focus:outline-none focus:border-blue-500">
+                                <option value="all">Kaikki kategoriat</option>
+                                <option value="Kameravalvonta">Kameravalvonta</option>
+                                <option value="Murtohälyttimet">Murtohälyttimet</option>
+                                <option value="Kulunvalvonta">Kulunvalvonta</option>
+                                <option value="Tarvikkeet">Tarvikkeet / Kaapelit</option>
+                                <option value="Palvelut">Palvelut & Asennus</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Quick Bundles bar -->
+                    <div class="mb-4 bg-slate-900/80 border border-security-border rounded-xl p-3 flex flex-wrap items-center justify-between gap-3">
+                        <span class="text-xs font-semibold text-blue-400 flex items-center gap-1.5">
+                            <i class="fa-solid fa-bolt"></i> Pikapaketit:
+                        </span>
+                        <div class="flex flex-wrap gap-2">
+                            <button onclick="loadBundle('office')" class="bg-blue-600/20 hover:bg-blue-600/30 text-blue-300 border border-blue-500/30 text-xs px-3 py-1.5 rounded-lg transition font-medium">
+                                Pieni Toimisto (4 kameraa + murto)
+                            </button>
+                            <button onclick="loadBundle('warehouse')" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs px-3 py-1.5 rounded-lg transition font-medium">
+                                Teollisuushalli (PTZ + Palomuuri)
+                            </button>
+                            <button onclick="loadBundle('home')" class="bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/30 text-xs px-3 py-1.5 rounded-lg transition font-medium">
+                                Omakotitalo (Älyhälytin + Kamerapari)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Product Grid -->
+                    <div id="product-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[calc(100vh-320px)] overflow-y-auto custom-scrollbar pr-1">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Active Cart Summary Preview -->
+            <div class="w-full lg:w-96 bg-security-card border border-security-border rounded-2xl p-4 shadow-xl flex flex-col justify-between shrink-0">
+                <div>
+                    <h3 class="font-bold text-white text-sm mb-3 flex items-center justify-between">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-cart-shopping text-blue-500"></i> Valittu Järjestelmä</span>
+                        <span id="cart-item-count" class="bg-blue-500 text-white text-xs px-2 py-0.5 rounded-full">0 kpl</span>
+                    </h3>
+                    <div id="cart-items-list" class="space-y-2 max-h-[calc(100vh-380px)] overflow-y-auto custom-scrollbar pr-1 mb-4">
+                        <div class="text-center text-slate-500 py-8 text-xs">Järjestelmä on tyhjä.<br>Lisää tuotteita tai lataa valmis paketti.</div>
+                    </div>
+                </div>
+
+                <div class="border-t border-security-border pt-3 space-y-2">
+                    <div class="flex justify-between text-xs text-slate-400">
+                        <span>Veroton yhteensä:</span>
+                        <span id="cart-subtotal" class="font-semibold text-white">0,00 €</span>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-400">
+                        <span>ALV (25,5%):</span>
+                        <span id="cart-vat" class="font-semibold text-white">0,00 €</span>
+                    </div>
+                    <div class="flex justify-between text-sm font-bold text-white bg-slate-900 p-2.5 rounded-xl border border-security-border">
+                        <span>Yhteensä sis. ALV:</span>
+                        <span id="cart-total" class="text-cyan-400">0,00 €</span>
+                    </div>
+                    <button onclick="switchTab('calculator')" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-2.5 rounded-xl text-xs font-semibold shadow-lg shadow-blue-900/30 transition flex items-center justify-center gap-2 mt-2">
+                        <span>Siirry Tarjouslaskuriin & Asennukseen</span> <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: QUOTATION & CALCULATOR -->
+        <div id="tab-calculator" class="h-full hidden flex-col md:flex-row p-4 gap-4 overflow-y-auto custom-scrollbar">
+            <!-- Left Column: Customer & Project Specs -->
+            <div class="w-full lg:w-1/3 flex flex-col gap-4">
+                <div class="bg-security-card border border-security-border rounded-2xl p-4 shadow-xl">
+                    <h3 class="font-bold text-white text-sm mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-user-tie text-blue-500"></i> Asiakas- ja Projekti-tiedot
+                    </h3>
+                    <div class="space-y-3 text-xs">
+                        <div>
+                            <label class="block text-slate-400 mb-1">Asiakas / Yritys</label>
+                            <input type="text" id="cust-name" value="Oy Esimerkki Ab" class="w-full bg-slate-900 border border-security-border rounded-xl px-3 py-2 text-slate-200 focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-slate-400 mb-1">Y-tunnus / Henkilötunnus</label>
+                                <input type="text" id="cust-id" value="1234567-8" class="w-full bg-slate-900 border border-security-border rounded-xl px-3 py-2 text-slate-200 focus:outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Yhteyshenkilö</label>
+                                <input type="text" id="cust-contact" value="Matti Meikäläinen" class="w-full bg-slate-900 border border-security-border rounded-xl px-3 py-2 text-slate-200 focus:outline-none focus:border-blue-500">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Asennusosoite</label>
+                            <input type="text" id="cust-address" value="Turvakuja 4, 00100 Helsinki" class="w-full bg-slate-900 border border-security-border rounded-xl px-3 py-2 text-slate-200 focus:outline-none focus:border-blue-500">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-slate-400 mb-1">Sähköposti</label>
+                                <input type="email" id="cust-email" value="matti@esimerkki.fi" class="w-full bg-slate-900 border border-security-border rounded-xl px-3 py-2 text-slate-200 focus:outline-none focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-slate-400 mb-1">Puhelin</label>
+                                <input type="text" id="cust-phone" value="+358 40 1234567" class="w-full bg-slate-900 border border-security-border rounded-xl px-3 py-2 text-slate-200 focus:outline-none focus:border-blue-500">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-security-card border border-security-border rounded-2xl p-4 shadow-xl">
+                    <h3 class="font-bold text-white text-sm mb-3 flex items-center gap-2">
+                        <i class="fa-solid fa-wrench text-emerald-500"></i> Asennus- ja Työtuntien Laskenta
+                    </h3>
+                    <div class="space-y-3 text-xs">
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400">Asennustunnit yht.:</span>
+                            <div class="flex items-center gap-2">
+                                <input type="number" id="install-hours" value="8" min="0" onchange="calculateTotals()" class="w-20 bg-slate-900 border border-security-border rounded-xl px-3 py-1.5 text-center text-slate-200 font-semibold focus:outline-none focus:border-blue-500">
+                                <span class="text-slate-400">h</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400">Tuntiveloitus (alv 0%):</span>
+                            <div class="flex items-center gap-2">
+                                <input type="number" id="hourly-rate" value="65" min="0" onchange="calculateTotals()" class="w-20 bg-slate-900 border border-security-border rounded-xl px-3 py-1.5 text-center text-slate-200 font-semibold focus:outline-none focus:border-blue-500">
+                                <span class="text-slate-400">€/h</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400">Matkakorvaukset & Rahti:</span>
+                            <div class="flex items-center gap-2">
+                                <input type="number" id="travel-cost" value="120" min="0" onchange="calculateTotals()" class="w-20 bg-slate-900 border border-security-border rounded-xl px-3 py-1.5 text-center text-slate-200 font-semibold focus:outline-none focus:border-blue-500">
+                                <span class="text-slate-400">€</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-slate-400">Kokonaisalennus (%):</span>
+                            <div class="flex items-center gap-2">
+                                <input type="number" id="discount-percent" value="0" min="0" max="100" onchange="calculateTotals()" class="w-20 bg-slate-900 border border-security-border rounded-xl px-3 py-1.5 text-center text-slate-200 font-semibold focus:outline-none focus:border-blue-500">
+                                <span class="text-slate-400">%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Interactive Quote Preview & Breakdown -->
+            <div class="flex-1 bg-security-card border border-security-border rounded-2xl p-6 shadow-xl flex flex-col justify-between overflow-y-auto custom-scrollbar">
+                <div id="pdf-container" class="space-y-6 bg-slate-900/50 p-6 rounded-xl border border-security-border">
+                    <!-- Header of Quote -->
+                    <div class="flex justify-between items-start border-b border-security-border pb-4">
+                        <div>
+                            <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-shield-halved text-blue-500"></i> SECURSELL OY
+                            </h2>
+                            <p class="text-xs text-slate-400">Turvatekniikan ammattiratkaisut | Y-1234567-8</p>
+                            <p class="text-xs text-slate-400">Turvatie 1, 00100 Helsinki | myynti@secursell.fi</p>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-xs bg-blue-600/20 text-blue-400 border border-blue-500/30 px-3 py-1 rounded-full font-semibold">VIRALLINEN TARJOUS</span>
+                            <p class="text-xs text-slate-400 mt-2">Tarjousnumero: <strong class="text-white">TARJ-2026-0841</strong></p>
+                            <p class="text-xs text-slate-400">Päiväys: <strong class="text-white" id="quote-date">05.08.2026</strong></p>
+                            <p class="text-xs text-slate-400">Voimassa: <strong class="text-white">30 pv</strong></p>
+                        </div>
+                    </div>
+
+                    <!-- Customer Info Summary -->
+                    <div class="grid grid-cols-2 gap-4 text-xs bg-slate-900 p-4 rounded-xl border border-security-border">
+                        <div>
+                            <span class="text-slate-400 block mb-1">Asiakas:</span>
+                            <strong id="preview-cust-name" class="text-white text-sm block">Oy Esimerkki Ab</strong>
+                            <span id="preview-cust-address" class="text-slate-300">Turvakuja 4, 00100 Helsinki</span>
+                        </div>
+                        <div>
+                            <span class="text-slate-400 block mb-1">Yhteyshenkilö:</span>
+                            <strong id="preview-cust-contact" class="text-white text-sm block">Matti Meikäläinen</strong>
+                            <span id="preview-cust-email" class="text-slate-300">matti@esimerkki.fi / +358 40 1234567</span>
+                        </div>
+                    </div>
+
+                    <!-- Items Table -->
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">Järjestelmän komponentit & palvelut</h4>
+                        <table class="w-full text-left text-xs">
+                            <thead>
+                                <tr class="border-b border-security-border text-slate-400">
+                                    <th class="py-2">Tuote / Nimike</th>
+                                    <th class="py-2 text-center">Määrä</th>
+                                    <th class="py-2 text-right">À-hinta (alv 0%)</th>
+                                    <th class="py-2 text-right">Yhteensä (alv 0%)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="quote-table-body" class="divide-y divide-security-border/50">
+                                <!-- Populated dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Summary & Totals -->
+                    <div class="border-t border-security-border pt-4 flex flex-col items-end space-y-1.5 text-xs">
+                        <div class="flex justify-between w-64 text-slate-400">
+                            <span>Välisumma (alv 0%):</span>
+                            <span id="q-subtotal" class="font-semibold text-white">0,00 €</span>
+                        </div>
+                        <div id="q-discount-row" class="flex justify-between w-64 text-emerald-400 hidden">
+                            <span id="q-discount-label">Alennus (0%):</span>
+                            <span id="q-discount-amount" class="font-semibold">-0,00 €</span>
+                        </div>
+                        <div class="flex justify-between w-64 text-slate-400">
+                            <span>Asennustyö & Matkat:</span>
+                            <span id="q-install-total" class="font-semibold text-white">0,00 €</span>
+                        </div>
+                        <div class="flex justify-between w-64 text-slate-400">
+                            <span>Arvonlisävero (25,5%):</span>
+                            <span id="q-vat" class="font-semibold text-white">0,00 €</span>
+                        </div>
+                        <div class="flex justify-between w-64 text-sm font-bold text-white bg-blue-600/20 border border-blue-500/30 p-2.5 rounded-xl mt-2">
+                            <span>Kaikki yhteensä:</span>
+                            <span id="q-total" class="text-cyan-400">0,00 €</span>
+                        </div>
+                        <div class="text-[10px] text-emerald-400 font-medium mt-1">
+                            Arvioitu arvioitu myyntikate: <span id="q-margin">--</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap gap-3 mt-4 pt-4 border-t border-security-border justify-between items-center">
+                    <div class="text-xs text-slate-400">
+                        <i class="fa-solid fa-circle-check text-emerald-500"></i> Valmis tarjous tallentuu automaattisesti järjestelmään.
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="exportQuotePDF()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-5 py-2.5 rounded-xl text-xs font-semibold shadow-lg shadow-emerald-900/30 transition flex items-center gap-2">
+                            <i class="fa-solid fa-file-pdf"></i> Lataa Virallinen PDF
+                        </button>
+                        <button onclick="sendOrderNotification()" class="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2.5 rounded-xl text-xs font-semibold shadow-lg shadow-blue-900/30 transition flex items-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i> Lähetä Asiakkaalle
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: 3D FOV SIMULATOR -->
+        <div id="tab-simulator" class="h-full hidden flex-col md:flex-row p-4 gap-4 overflow-hidden">
+            <!-- Left: Controls -->
+            <div class="w-full md:w-80 bg-security-card border border-security-border rounded-2xl p-4 shadow-xl flex flex-col gap-4 overflow-y-auto custom-scrollbar">
+                <div>
+                    <h3 class="font-bold text-white text-sm mb-1 flex items-center gap-2">
+                        <i class="fa-solid fa-video text-cyan-400"></i> Kameroiden 3D-simulaattori
+                    </h3>
+                    <p class="text-xs text-slate-400">Simuloi kameroiden valvonta-alueita (FOV), katselukulmia ja sijoittelua kiinteistössä.</p>
+                </div>
+
+                <div class="space-y-3 text-xs">
+                    <div>
+                        <label class="block text-slate-400 mb-1">Lisää kamera simulaatioon</label>
+                        <select id="sim-camera-type" class="w-full bg-slate-900 border border-security-border rounded-xl px-3 py-2 text-slate-200 focus:outline-none focus:border-blue-500">
+                            <option value="bullet">Bullet 4K Ulkokamera (90° FOV)</option>
+                            <option value="dome">Dome PTZ Moottoroitu (360° pan)</option>
+                            <option value="thermal">Lämpökamera (Pitkän matkan)</option>
+                        </select>
+                    </div>
+                    <button onclick="addCameraToSim()" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-center gap-2 shadow-md">
+                        <i class="fa-solid fa-plus"></i> Sijoita Kamera Huoneeseen
+                    </button>
+                </div>
+
+                <div class="border-t border-security-border pt-3">
+                    <h4 class="font-bold text-white text-xs mb-2">Simulaation asetukset</h4>
+                    <div class="space-y-3 text-xs">
+                        <div>
+                            <div class="flex justify-between text-slate-400 mb-1">
+                                <span>Kameran korkeus:</span>
+                                <span id="val-height" class="text-white font-semibold">3.0 m</span>
+                            </div>
+                            <input type="range" id="sim-height" min="2" max="6" step="0.5" value="3" oninput="updateSimParams()" class="w-full accent-blue-500">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-slate-400 mb-1">
+                                <span>Katselukulma (FOV):</span>
+                                <span id="val-fov" class="text-white font-semibold">90°</span>
+                            </div>
+                            <input type="range" id="sim-fov" min="45" max="120" step="5" value="90" oninput="updateSimParams()" class="w-full accent-blue-500">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-auto bg-slate-900 p-3 rounded-xl border border-security-border text-xs space-y-1">
+                    <div class="text-slate-400 font-semibold mb-1">Ohjeet:</div>
+                    <p class="text-slate-300">• Pyöritä näkymää hiirellä vetämällä.</p>
+                    <p class="text-slate-300">• Lähennä/loitonna rullalla.</p>
+                    <p class="text-slate-300">• Vihreät kartiot kuvaavat kameran valvonta-alaa.</p>
+                </div>
+            </div>
+
+            <!-- Right: Three.js Canvas Container -->
+            <div class="flex-1 bg-security-card border border-security-border rounded-2xl overflow-hidden shadow-xl relative">
+                <div id="canvas-container" class="w-full h-full"></div>
+                <div class="absolute top-4 left-4 bg-slate-900/80 backdrop-blur border border-security-border px-3 py-1.5 rounded-xl text-xs font-medium text-slate-200 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    <span>3D Live -renderöinti aktiivinen</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: MAINTENANCE CONTRACT GENERATOR -->
+        <div id="tab-maintenance" class="h-full hidden flex-col md:flex-row p-4 gap-4 overflow-y-auto custom-scrollbar">
+            <div class="w-full md:w-1/3 bg-security-card border border-security-border rounded-2xl p-4 shadow-xl flex flex-col gap-4">
+                <h3 class="font-bold text-white text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-file-contract text-purple-400"></i> Huoltosopimuslaskuri
+                </h3>
+                <p class="text-xs text-slate-400">Luo asiakkaalle jatkuva turvajärjestelmien ylläpito- ja huoltosopimus.</p>
+
+                <div class="space-y-3 text-xs">
+                    <div>
+                        <label class="block text-slate-400 mb-1">Sopimustaso</label>
+                        <select id="maint-tier" onchange="calculateMaintenance()" class="w-full bg-slate-900 border border-security-border rounded-xl px-3 py-2 text-slate-200 focus:outline-none focus:border-blue-500">
+                            <option value="basic">Perustaso (Vuositarkastus & puhelintuki)</option>
+                            <option value="pro" selected>Pro-taso (2x vuositarkastus + 4h vasteaika)</option>
+                            <option value="enterprise">Enterprise 24/7 (Jatkuva valvonta + 1h vasteaika)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">Valvottavien kameroiden/laitteiden määrä</label>
+                        <input type="number" id="maint-devices" value="12" min="1" onchange="calculateMaintenance()" class="w-full bg-slate-900 border border-security-border rounded-xl px-3 py-2 text-slate-200 focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1">Sopimuskausi</label>
+                        <select id="maint-period" onchange="calculateMaintenance()" class="w-full bg-slate-900 border border-security-border rounded-xl px-3 py-2 text-slate-200 focus:outline-none focus:border-blue-500">
+                            <option value="12">12 kuukautta</option>
+                            <option value="24" selected>24 kuukautta (-10% alennus)</option>
+                            <option value="36">36 kuukautta (-15% alennus)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="mt-auto bg-slate-900 p-4 rounded-xl border border-security-border space-y-2">
+                    <div class="flex justify-between text-xs text-slate-400">
+                        <span>Kuukausiveloitus:</span>
+                        <strong id="maint-monthly" class="text-cyan-400 text-sm">0,00 €/kk</strong>
+                    </div>
+                    <div class="flex justify-between text-xs text-slate-400">
+                        <span>Vuosihinta (alv 0%):</span>
+                        <strong id="maint-annual" class="text-white">0,00 €</strong>
+                    </div>
+                    <button onclick="alertModal('Huoltosopimus tallennettu ja lähetetty asiakkaan hyväksyttäväksi!')" class="w-full bg-purple-600 hover:bg-purple-500 text-white py-2.5 rounded-xl text-xs font-semibold transition mt-2 shadow-lg shadow-purple-900/30">
+                        Luo Huoltosopimus PDF
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex-1 bg-security-card border border-security-border rounded-2xl p-6 shadow-xl flex flex-col justify-between overflow-y-auto custom-scrollbar">
+                <div>
+                    <div class="flex justify-between items-start border-b border-security-border pb-4 mb-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-white">SOPIMUSEHDOT JA PALVELUKUVAUS</h2>
+                            <p class="text-xs text-slate-400">Turvajärjestelmien ylläpitosopimus – SecurSell Oy</p>
+                        </div>
+                        <span class="text-xs bg-purple-600/20 text-purple-400 border border-purple-500/30 px-3 py-1 rounded-full font-semibold">SOPIMUSLUONNOS</span>
+                    </div>
+
+                    <div id="maint-preview-content" class="space-y-4 text-xs text-slate-300 leading-relaxed">
+                        <p>Tämä huoltosopimus koskee tilaajan tiloihin asennettuja turvateknisiä järjestelmiä (kameravalvonta, murtohälytys, kulunvalvonta). Sopimus takaa ennakoivan kunnossapidon, ohjelmistopäivitykset sekä sovitun vasteajan häiriötilanteissa.</p>
+                        <h4 class="font-bold text-white mt-3">Sopimukseen sisältyvät palvelut:</h4>
+                        <ul class="list-disc pl-5 space-y-1">
+                            <li id="maint-desc-1">Määräaikaistarkastukset ja kameroiden puhdistus/suuntaus.</li>
+                            <li id="maint-desc-2">Ohjelmisto- ja tietoturvapäivitykset etähallinnan kautta.</li>
+                            <li id="maint-desc-3">Priorisoitu tekninen tuki ja huoltopäivystys.</li>
+                        </ul>
+                        <p class="mt-3">Sopimuskauden päätyttyä sopimus jatkuu toistaiseksi voimassa olevana 3 kuukauden irtisanomisajalla.</p>
+                    </div>
+                </div>
+
+                <div class="border-t border-security-border pt-4 mt-6 flex justify-end">
+                    <button onclick="alertModal('Huoltosopimus hyväksytty sähköisesti!')" class="bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-2.5 rounded-xl text-xs font-semibold shadow-lg shadow-emerald-900/30 transition flex items-center gap-2">
+                        <i class="fa-solid fa-signature"></i> Allekirjoita & Hyväksy Sopimus
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: CRM & CUSTOMERS -->
+        <div id="tab-crm" class="h-full hidden flex-col p-4 gap-4 overflow-y-auto custom-scrollbar">
+            <div class="bg-security-card border border-security-border rounded-2xl p-4 shadow-xl flex justify-between items-center">
+                <div>
+                    <h3 class="font-bold text-white text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-address-book text-blue-500"></i> Asiakasrekisteri & Liidiputki
+                    </h3>
+                    <p class="text-xs text-slate-400">Hallinnoi asiakkuuksia, tarjoushistoriaa ja aktiivisia projekteja.</p>
+                </div>
+                <button onclick="alertModal('Uuden asiakkaan lisäysikkuna avattu.')" class="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-2">
+                    <i class="fa-solid fa-user-plus"></i> Lisää Asiakas
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Column 1: Leads -->
+                <div class="bg-security-card border border-security-border rounded-2xl p-4 shadow-xl flex flex-col gap-3">
+                    <div class="flex justify-between items-center border-b border-security-border pb-2">
+                        <span class="text-xs font-bold text-amber-400 flex items-center gap-1.5"><i class="fa-solid fa-bolt"></i> Uudet Liidit (3)</span>
+                        <span class="bg-amber-500/20 text-amber-300 text-[10px] px-2 py-0.5 rounded-full">Käsittelyssä</span>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="bg-slate-900 p-3 rounded-xl border border-security-border text-xs space-y-1.5">
+                            <div class="font-bold text-white">Logistiikkakeskus Nordics Oy</div>
+                            <div class="text-slate-400">Tarve: 32 kameraa + porttiautomatiikka</div>
+                            <div class="flex justify-between items-center pt-1 text-[10px] text-slate-500">
+                                <span>Arvo: ~24 500 €</span>
+                                <span class="text-blue-400 font-semibold">Tarjous lähetetty</span>
+                            </div>
+                        </div>
+                        <div class="bg-slate-900 p-3 rounded-xl border border-security-border text-xs space-y-1.5">
+                            <div class="font-bold text-white">Asunto Oy Helsingin Kruunu</div>
+                            <div class="text-slate-400">Tarve: Porraskäytävän ovipuhelinjärjestelmä</div>
+                            <div class="flex justify-between items-center pt-1 text-[10px] text-slate-500">
+                                <span>Arvo: ~8 200 €</span>
+                                <span class="text-amber-400 font-semibold">Kartoitus varattu</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column 2: In Progress -->
+                <div class="bg-security-card border border-security-border rounded-2xl p-4 shadow-xl flex flex-col gap-3">
+                    <div class="flex justify-between items-center border-b border-security-border pb-2">
+                        <span class="text-xs font-bold text-blue-400 flex items-center gap-1.5"><i class="fa-solid fa-spinner"></i> Sovitut Asennukset (2)</span>
+                        <span class="bg-blue-500/20 text-blue-300 text-[10px] px-2 py-0.5 rounded-full">Tuotannossa</span>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="bg-slate-900 p-3 rounded-xl border border-security-border text-xs space-y-1.5">
+                            <div class="font-bold text-white">Oy Esimerkki Ab</div>
+                            <div class="text-slate-400">Asennusaika: 12.08.2026 klo 08:00</div>
+                            <div class="flex justify-between items-center pt-1 text-[10px] text-slate-500">
+                                <span>Asentaja: Juha Virtanen</span>
+                                <span class="text-emerald-400 font-semibold">Vahvistettu</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column 3: Completed -->
+                <div class="bg-security-card border border-security-border rounded-2xl p-4 shadow-xl flex flex-col gap-3">
+                    <div class="flex justify-between items-center border-b border-security-border pb-2">
+                        <span class="text-xs font-bold text-emerald-400 flex items-center gap-1.5"><i class="fa-solid fa-circle-check"></i> Valmiit Projektit (14)</span>
+                        <span class="bg-emerald-500/20 text-emerald-300 text-[10px] px-2 py-0.5 rounded-full">Laskutettu</span>
+                    </div>
+                    <div class="space-y-2">
+                        <div class="bg-slate-900 p-3 rounded-xl border border-security-border text-xs space-y-1.5">
+                            <div class="font-bold text-white">Ravintola Ankkuri</div>
+                            <div class="text-slate-400">Huoltosopimus voimassa (Pro)</div>
+                            <div class="flex justify-between items-center pt-1 text-[10px] text-slate-500">
+                                <span>Laskutus: Kuukausi</span>
+                                <span class="text-purple-400 font-semibold">Aktiivinen</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Custom Modal for Alerts & Notifications -->
+    <div id="custom-modal" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-security-card border border-security-border rounded-2xl p-6 max-w-sm w-full shadow-2xl text-center space-y-4">
+            <div id="modal-icon" class="w-12 h-12 bg-blue-600/20 text-blue-400 border border-blue-500/30 rounded-full flex items-center justify-center mx-auto text-xl">
+                <i class="fa-solid fa-bell"></i>
+            </div>
+            <h3 id="modal-title" class="font-bold text-white text-base">Ilmoitus</h3>
+            <p id="modal-message" class="text-xs text-slate-300 leading-relaxed">Viesti tähän...</p>
+            <button onclick="closeModal()" class="w-full bg-blue-600 hover:bg-blue-500 text-white py-2.5 rounded-xl text-xs font-semibold transition">
+                Selvä
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Product Catalog Data
+        const products = [
+            { id: 'cam-4k', name: 'Hikvision 4K IP-Domekamera IR', category: 'Kameravalvonta', price: 289, cost: 160, icon: 'fa-video' },
+            { id: 'cam-ptz', name: 'Axis PTZ Moottoroitu Ulkokamera 32x', category: 'Kameravalvonta', price: 890, cost: 520, icon: 'fa-camera-rotate' },
+            { id: 'nvr-8ch', name: 'PoE NVR Tallennin 8-kanavainen + 2TB', category: 'Kameravalvonta', price: 450, cost: 240, icon: 'fa-server' },
+            { id: 'alarm-hub', name: 'Ajax Hub 2 Älymurtohälytin (4G)', category: 'Murtohälyttimet', price: 340, cost: 190, icon: 'fa-shield-dog' },
+            { id: 'alarm-pir', name: 'Ajax MotionCam Langaton Liiketunnistin', category: 'Murtohälyttimet', price: 115, cost: 65, icon: 'fa-eye' },
+            { id: 'access-ctrl', name: 'HID RFID / NFC -Kortinlukija + Ohjain', category: 'Kulunvalvonta', price: 380, cost: 210, icon: 'fa-id-card' },
+            { id: 'cable-cat6', name: 'UTP Cat6 Asennuskaapeli 305m kela', category: 'Tarvikkeet', price: 165, cost: 90, icon: 'fa-network-wired' },
+            { id: 'install-tech', name: 'Turvajärjestelmän asennustyö (tunti)', category: 'Palvelut', price: 65, cost: 40, icon: 'fa-wrench' }
+        ];
+
+        let cart = [];
+
+        // Initialize App on DOM Load
+        document.addEventListener('DOMContentLoaded', () => {
+            renderCatalog();
+            loadBundle('office');
+            initThreeJS();
+            calculateMaintenance();
+        });
+
+        // Tab Switching Logic
+        function switchTab(tabId) {
+            ['catalog', 'calculator', 'simulator', 'maintenance', 'crm'].forEach(t => {
+                const el = document.getElementById(`tab-${t}`);
+                const btn = document.getElementById(`nav-${t}`);
+                if (el) el.classList.add('hidden');
+                if (btn) {
+                    btn.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+                    btn.classList.add('text-slate-300', 'hover:text-white', 'hover:bg-slate-800');
+                }
+            });
+
+            const activeEl = document.getElementById(`tab-${tabId}`);
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if (activeEl) {
+                activeEl.classList.remove('hidden');
+                activeEl.classList.add('flex');
+            }
+            if (activeBtn) {
+                activeBtn.classList.remove('text-slate-300', 'hover:text-white', 'hover:bg-slate-800');
+                activeBtn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+            }
+
+            if (tabId === 'simulator') {
+                setTimeout(() => {
+                    if (window.onWindowResize) window.onWindowResize();
+                }, 100);
+            }
+        }
+
+        // Render Product Catalog
+        function renderCatalog() {
+            const grid = document.getElementById('product-grid');
+            if (!grid) return;
+            const search = document.getElementById('product-search').value.toLowerCase();
+            const catFilter = document.getElementById('category-filter').value;
+
+            grid.innerHTML = '';
+            const filtered = products.filter(p => {
+                const matchesSearch = p.name.toLowerCase().includes(search);
+                const matchesCat = catFilter === 'all' || p.category === catFilter;
+                return matchesSearch && matchesCat;
+            });
+
+            filtered.forEach(p => {
+                grid.innerHTML += `
+                    <div class="bg-slate-900 border border-security-border rounded-xl p-3 flex flex-col justify-between hover:border-blue-500/50 transition">
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <div class="bg-blue-600/20 text-blue-400 p-2 rounded-lg"><i class="fa-solid ${p.icon}"></i></div>
+                            <span class="text-[10px] bg-slate-800 text-slate-400 px-2 py-0.5 rounded-full">${p.category}</span>
+                        </div>
+                        <h4 class="font-semibold text-white text-xs mb-1">${p.name}</h4>
+                        <div class="flex items-center justify-between mt-3">
+                            <span class="text-cyan-400 font-bold text-xs">${p.price.toFixed(2)} € <span class="text-[10px] text-slate-500 font-normal">alv 0%</span></span>
+                            <button onclick="addToCart('${p.id}')" class="bg-blue-600 hover:bg-blue-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1">
+                                <i class="fa-solid fa-plus"></i> Lisää
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function filterCatalog() {
+            renderCatalog();
+        }
+
+        // Cart Management
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            const existing = cart.find(item => item.id === productId);
+            if (existing) {
+                existing.qty++;
+            } else {
+                cart.push({ ...product, qty: 1 });
+            }
+            updateCartUI();
+        }
+
+        function updateQuantity(productId, delta) {
+            const item = cart.find(i => i.id === productId);
+            if (!item) return;
+            item.qty += delta;
+            if (item.qty <= 0) {
+                cart = cart.filter(i => i.id !== productId);
+            }
+            updateCartUI();
+        }
+
+        function updateCartUI() {
+            const list = document.getElementById('cart-items-list');
+            const countEl = document.getElementById('cart-item-count');
+            if (!list) return;
+
+            let totalItems = 0;
+            let subtotal = 0;
+
+            if (cart.length === 0) {
+                list.innerHTML = '<div class="text-center text-slate-500 py-8 text-xs">Järjestelmä on tyhjä.<br>Lisää tuotteita tai lataa valmis paketti.</div>';
+            } else {
+                list.innerHTML = '';
+                cart.forEach(item => {
+                    totalItems += item.qty;
+                    subtotal += item.price * item.qty;
+                    list.innerHTML += `
+                        <div class="bg-slate-900 border border-security-border rounded-xl p-2.5 flex items-center justify-between text-xs">
+                            <div class="flex-1 pr-2">
+                                <div class="font-semibold text-white truncate">${item.name}</div>
+                                <div class="text-slate-400 text-[10px]">${item.price} €/kpl</div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="updateQuantity('${item.id}', -1)" class="w-6 h-6 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg flex items-center justify-center">-</button>
+                                <span class="font-semibold text-white w-5 text-center">${item.qty}</span>
+                                <button onclick="updateQuantity('${item.id}', 1)" class="w-6 h-6 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg flex items-center justify-center">+</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            if (countEl) countEl.innerText = `${totalItems} kpl`;
+            const vat = subtotal * 0.255;
+            const total = subtotal + vat;
+
+            if (document.getElementById('cart-subtotal')) document.getElementById('cart-subtotal').innerText = subtotal.toFixed(2) + ' €';
+            if (document.getElementById('cart-vat')) document.getElementById('cart-vat').innerText = vat.toFixed(2) + ' €';
+            if (document.getElementById('cart-total')) document.getElementById('cart-total').innerText = total.toFixed(2) + ' €';
+
+            calculateTotals();
+        }
+
+        // Quick Bundles
+        function loadBundle(type) {
+            cart = [];
+            if (type === 'office') {
+                cart.push({ ...products.find(p => p.id === 'cam-4k'), qty: 4 });
+                cart.push({ ...products.find(p => p.id === 'nvr-8ch'), qty: 1 });
+                cart.push({ ...products.find(p => p.id === 'alarm-hub'), qty: 1 });
+                cart.push({ ...products.find(p => p.id === 'alarm-pir'), qty: 3 });
+                cart.push({ ...products.find(p => p.id === 'cable-cat6'), qty: 1 });
+            } else if (type === 'warehouse') {
+                cart.push({ ...products.find(p => p.id === 'cam-ptz'), qty: 2 });
+                cart.push({ ...products.find(p => p.id === 'cam-4k'), qty: 8 });
+                cart.push({ ...products.find(p => p.id === 'nvr-8ch'), qty: 2 });
+                cart.push({ ...products.find(p => p.id === 'access-ctrl'), qty: 2 });
+                cart.push({ ...products.find(p => p.id === 'cable-cat6'), qty: 3 });
+            } else if (type === 'home') {
+                cart.push({ ...products.find(p => p.id === 'cam-4k'), qty: 2 });
+                cart.push({ ...products.find(p => p.id === 'alarm-hub'), qty: 1 });
+                cart.push({ ...products.find(p => p.id === 'alarm-pir'), qty: 4 });
+                cart.push({ ...products.find(p => p.id === 'cable-cat6'), qty: 1 });
+            }
+            updateCartUI();
+        }
+
+        // Calculate Totals for Quote & Calculator
+        function calculateTotals() {
+            let productsSubtotal = 0;
+            let totalCost = 0;
+
+            cart.forEach(item => {
+                productsSubtotal += item.price * item.qty;
+                totalCost += (item.cost || (item.price * 0.6)) * item.qty;
+            });
+
+            const installHours = parseFloat(document.getElementById('install-hours')?.value || 8);
+            const hourlyRate = parseFloat(document.getElementById('hourly-rate')?.value || 65);
+            const travelCost = parseFloat(document.getElementById('travel-cost')?.value || 120);
+            const discountPercent = parseFloat(document.getElementById('discount-percent')?.value || 0);
+
+            const installTotal = (installHours * hourlyRate) + travelCost;
+            const installCost = (installHours * 35) + (travelCost * 0.7); // estimated internal cost for labor
+
+            const combinedSubtotal = productsSubtotal + installTotal;
+            const discountAmount = combinedSubtotal * (discountPercent / 100);
+            const netTotal = combinedSubtotal - discountAmount;
+            const vat = netTotal * 0.255;
+            const grandTotal = netTotal + vat;
+
+            // Gross profit margin calculation
+            const totalRevenue = netTotal;
+            const totalEstimatedCost = totalCost + installCost;
+            const grossProfit = totalRevenue - totalEstimatedCost;
+            const profitMargin = totalRevenue > 0 ? (grossProfit / totalRevenue) * 100 : 0;
+
+            // Update Quote Preview Table
+            const tbody = document.getElementById('quote-table-body');
+            if (tbody) {
+                tbody.innerHTML = '';
+                cart.forEach(item => {
+                    const rowTotal = item.price * item.qty;
+                    tbody.innerHTML += `
+                        <tr class="border-b border-security-border/30">
+                            <td class="py-2 text-white font-medium">${item.name}</td>
+                            <td class="py-2 text-center text-slate-300">${item.qty} kpl</td>
+                            <td class="py-2 text-right text-slate-300">${item.price.toFixed(2)} €</td>
+                            <td class="py-2 text-right font-semibold text-white">${rowTotal.toFixed(2)} €</td>
+                        </tr>
+                    `;
+                });
+
+                // Add installation row
+                tbody.innerHTML += `
+                    <tr class="border-b border-security-border/30">
+                        <td class="py-2 text-white font-medium">Turvajärjestelmän asennustyö & käyttöönotto</td>
+                        <td class="py-2 text-center text-slate-300">${installHours} h</td>
+                        <td class="py-2 text-right text-slate-300">${hourlyRate.toFixed(2)} €/h</td>
+                        <td class="py-2 text-right font-semibold text-white">${(installHours * hourlyRate).toFixed(2)} €</td>
+                    </tr>
+                    <tr class="border-b border-security-border/30">
+                        <td class="py-2 text-white font-medium">Matkakulut & Rahti</td>
+                        <td class="py-2 text-center text-slate-300">1 kpl</td>
+                        <td class="py-2 text-right text-slate-300">${travelCost.toFixed(2)} €</td>
+                        <td class="py-2 text-right font-semibold text-white">${travelCost.toFixed(2)} €</td>
+                    </tr>
+                `;
+            }
+
+            // Update customer info fields in preview
+            if (document.getElementById('preview-cust-name')) document.getElementById('preview-cust-name').innerText = document.getElementById('cust-name').value;
+            if (document.getElementById('preview-cust-contact')) document.getElementById('preview-cust-contact').innerText = document.getElementById('cust-contact').value;
+            if (document.getElementById('preview-cust-address')) document.getElementById('preview-cust-address').innerText = document.getElementById('cust-address').value;
+            if (document.getElementById('preview-cust-email')) document.getElementById('preview-cust-email').innerText = `${document.getElementById('cust-email').value} / ${document.getElementById('cust-phone').value}`;
+
+            // Update summary figures
+            if (document.getElementById('q-subtotal')) document.getElementById('q-subtotal').innerText = combinedSubtotal.toFixed(2) + ' €';
+            
+            const discRow = document.getElementById('q-discount-row');
+            if (discountPercent > 0) {
+                if (discRow) discRow.classList.remove('hidden');
+                if (document.getElementById('q-discount-label')) document.getElementById('q-discount-label').innerText = `Alennus (${discountPercent}%):`;
+                if (document.getElementById('q-discount-amount')) document.getElementById('q-discount-amount').innerText = `-${discountAmount.toFixed(2)} €`;
+            } else {
+                if (discRow) discRow.classList.add('hidden');
+            }
+
+            if (document.getElementById('q-install-total')) document.getElementById('q-install-total').innerText = `${installTotal.toFixed(2)} €`;
+            if (document.getElementById('q-vat')) document.getElementById('q-vat').innerText = `${vat.toFixed(2)} €`;
+            if (document.getElementById('q-total')) document.getElementById('q-total').innerText = `${grandTotal.toFixed(2)} €`;
+            if (document.getElementById('q-margin')) document.getElementById('q-margin').innerText = `${profitMargin.toFixed(1)}% (~${grossProfit.toFixed(0)} €)`;
+        }
+
+        // Maintenance Contract Calculator
+        function calculateMaintenance() {
+            const tier = document.getElementById('maint-tier')?.value || 'pro';
+            const devices = parseInt(document.getElementById('maint-devices')?.value || 12);
+            const period = parseInt(document.getElementById('maint-period')?.value || 24);
+
+            let baseRatePerDevice = 4.5;
+            if (tier === 'basic') baseRatePerDevice = 2.5;
+            if (tier === 'enterprise') baseRatePerDevice = 8.0;
+
+            let monthly = devices * baseRatePerDevice + 35; // base fee
+            if (period === 24) monthly *= 0.90;
+            if (period === 36) monthly *= 0.85;
+
+            const annual = monthly * 12;
+
+            if (document.getElementById('maint-monthly')) document.getElementById('maint-monthly').innerText = `${monthly.toFixed(2)} €/kk`;
+            if (document.getElementById('maint-annual')) document.getElementById('maint-annual').innerText = `${annual.toFixed(2)} € / vuosi`;
+
+            if (document.getElementById('maint-desc-1')) {
+                if (tier === 'basic') {
+                    document.getElementById('maint-desc-1').innerText = '1x vuotuinen määräaikaistarkastus ja kameroiden linssien puhdistus.';
+                    document.getElementById('maint-desc-2').innerText = 'Ohjelmistopäivitykset kerran vuodessa.';
+                    document.getElementById('maint-desc-3').innerText = 'Normaali sähköpostituki 24h vasteajalla.';
+                } else if (tier === 'pro') {
+                    document.getElementById('maint-desc-1').innerText = '2x vuotuinen huoltokäynti ja testaus.';
+                    document.getElementById('maint-desc-2').innerText = 'Jatkuvat automaattiset ohjelmisto- ja tietoturvapäivitykset.';
+                    document.getElementById('maint-desc-3').innerText = 'Priorisoitu puhelintuki 4h vasteajalla vikatilanteissa.';
+                } else {
+                    document.getElementById('maint-desc-1').innerText = 'Jatkuva etävalvonta ja kuukausittainen kunto-raportointi.';
+                    document.getElementById('maint-desc-2').innerText = 'Reaaliaikaiset tietoturvapäivitykset ja automaattinen vikadiagnostiikka.';
+                    document.getElementById('maint-desc-3').innerText = '24/7 päivystys ja kriittinen 1h vasteaika paikan päällä.';
+                }
+            }
+        }
+
+        // PDF Export using html2pdf
+        function exportQuotePDF() {
+            const element = document.getElementById('pdf-container');
+            const opt = {
+                margin:        10,
+                filename:      'SecurSell_Tarjous_Oy_Esimerkki.pdf',
+                image:         { type: 'jpeg', quality: 0.98 },
+                html2canvas:   { scale: 2, useCORS: true },
+                jsPDF:         { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+            
+            // Show notification
+            alertModal('Luodaan virallista PDF-tarjousta ladattavaksi...');
+            setTimeout(() => {
+                html2pdf().from(element).set(opt).save();
+            }, 500);
+        }
+
+        function sendOrderNotification() {
+            alertModal('Tarjous ja tilausvahvistus lähetetty onnistuneesti asiakkaan sähköpostiin (matti@esimerkki.fi)!');
+        }
+
+        // Modal Helpers
+        function alertModal(msg, title = 'SecurSell Ilmoitus') {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = msg;
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('custom-modal').classList.add('hidden');
+        }
+
+        function openNewProjectModal() {
+            cart = [];
+            updateCartUI();
+            alertModal('Projekti ja ostoskori nollattu onnistuneesti.');
+        }
+
+        // Three.js 3D Simulation Setup
+        let scene, camera, renderer, cameraCones = [];
+
+        function initThreeJS() {
+            const container = document.getElementById('canvas-container');
+            if (!container) return;
+
+            scene = new THREE.Scene();
+            scene.background = new THREE.Color(0x0f172a);
+
+            camera = new THREE.PerspectiveCamera(60, container.clientWidth / container.clientHeight, 0.1, 1000);
+            camera.position.set(0, 15, 20);
+            camera.lookAt(0, 0, 0);
+
+            renderer = new THREE.WebGLRenderer({ antialias: true });
+            renderer.setSize(container.clientWidth, container.clientHeight);
+            renderer.shadowMap.enabled = true;
+            container.appendChild(renderer.domElement);
+
+            // Lights
+            const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+            scene.add(ambientLight);
+
+            const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+            dirLight.position.set(10, 20, 10);
+            scene.add(dirLight);
+
+            // Floor (Building Grid)
+            const floorGeo = new THREE.PlaneGeometry(25, 25);
+            const floorMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+            const floor = new THREE.Mesh(floorGeo, floorMat);
+            floor.rotation.x = -Math.PI / 2;
+            floor.receiveShadow = true;
+            scene.add(floor);
+
+            const gridHelper = new THREE.GridHelper(25, 25, 0x3b82f6, 0x334155);
+            gridHelper.position.y = 0.01;
+            scene.add(gridHelper);
+
+            // Add sample walls
+            const wallMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 });
+            
+            // Wall 1
+            const wall1Geo = new THREE.BoxGeometry(25, 3, 0.5);
+            const wall1 = new THREE.Mesh(wall1Geo, wallMat);
+            wall1.position.set(0, 1.5, -12.5);
+            scene.add(wall1);
+
+            // Wall 2
+            const wall2 = new THREE.Mesh(wall1Geo, wallMat);
+            wall2.position.set(0, 1.5, 12.5);
+            scene.add(wall2);
+
+            // Initial Camera Cone
+            addCameraToSimScene(0, 3, -12);
+
+            // Animation Loop
+            function animate() {
+                requestAnimationFrame(animate);
+                cameraCones.forEach(cone => {
+                    cone.rotation.y += 0.005;
+                });
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            // Resize listener
+            window.addEventListener('resize', onWindowResize);
+        }
+
+        function onWindowResize() {
+            const container = document.getElementById('canvas-container');
+            if (!container || !renderer || !camera) return;
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        }
+
+        function addCameraToSim() {
+            const x = (Math.random() - 0.5) * 16;
+            const z = (Math.random() - 0.5) * 16;
+            addCameraToSimScene(x, 3, z);
+            alertModal('Uusi turvakamera lisätty 3D-simulaatioon.');
+        }
+
+        function addCameraToSimScene(x, y, z) {
+            // Camera Body
+            const camGeo = new THREE.BoxGeometry(0.6, 0.6, 1.2);
+            const camMat = new THREE.MeshStandardMaterial({ color: 0x0ea5e9, metalness: 0.8, roughness: 0.2 });
+            const camMesh = new THREE.Mesh(camGeo, camMat);
+            camMesh.position.set(x, y, z);
+            scene.add(camMesh);
+
+            // FOV Cone Beam
+            const coneGeo = new THREE.ConeGeometry(3, 6, 16, 1, true);
+            const coneMat = new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.2, wireframe: false });
+            const cone = new THREE.Mesh(coneGeo, coneMat);
+            cone.rotation.x = Math.PI / 2;
+            cone.position.set(0, -3, 0);
+            camMesh.add(cone);
+
+            cameraCones.push(camMesh);
+        }
+
+        function updateSimParams() {
+            const height = parseFloat(document.getElementById('sim-height')?.value || 3);
+            const fov = parseFloat(document.getElementById('sim-fov')?.value || 90);
+
+            if (document.getElementById('val-height')) document.getElementById('val-height').innerText = `${height} m`;
+            if (document.getElementById('val-fov')) document.getElementById('val-fov').innerText = `${fov}°`;
+
+            cameraCones.forEach(cam => {
+                cam.position.y = height;
+            });
+        }
+    </script>
+</body>
+</html>
